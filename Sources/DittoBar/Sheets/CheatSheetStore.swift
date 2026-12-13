@@ -214,20 +214,42 @@ final class CheatSheetStore: ObservableObject {
 
     func toggleSection(_ section: CheatSheetSection) {
         guard !entries(in: section).isEmpty else { return }
-        let key = collapseKey(for: section)
-        if isSearching {
-            if !searchCollapsedSectionKeys.insert(key).inserted {
-                searchCollapsedSectionKeys.remove(key)
-            }
+        setSections([section], collapsed: !isCollapsed(section))
+        selectItem(.section(section))
+    }
+
+    var selectableSections: [CheatSheetSection] {
+        selectableItems.compactMap(\.section)
+    }
+
+    func setAllSectionsCollapsed(_ collapsed: Bool) {
+        let sections = selectableSections
+        guard !sections.isEmpty else { return }
+        var selection = selectedItem
+        if collapsed, let item = selection, item.entry != nil,
+           let index = selectableItems.firstIndex(of: item),
+           let heading = selectableItems[..<index].last(where: { $0.section != nil }) {
+            selection = heading
+        }
+        setSections(sections, collapsed: collapsed)
+        if let selection { selectItem(selection) }
+    }
+
+    private func setSections(_ sections: [CheatSheetSection], collapsed: Bool) {
+        let keys = sections.map { collapseKey(for: $0) }
+        var updated = isSearching ? searchCollapsedSectionKeys : collapsedSectionKeys
+        if collapsed {
+            updated.formUnion(keys)
         } else {
-            if !collapsedSectionKeys.insert(key).inserted {
-                collapsedSectionKeys.remove(key)
-            }
-            defaults.set(collapsedSectionKeys.sorted(), forKey: Self.collapsedSectionsKey)
+            updated.subtract(keys)
+        }
+        if isSearching {
+            searchCollapsedSectionKeys = updated
+        } else {
+            collapsedSectionKeys = updated
+            defaults.set(updated.sorted(), forKey: Self.collapsedSectionsKey)
         }
         updateVisibleItems()
-        // Keep focus on the heading after its entries disappear or reappear.
-        selectItem(.section(section))
     }
 
     var selectedItem: CheatSheetItem? {

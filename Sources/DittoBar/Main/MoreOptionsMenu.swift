@@ -16,6 +16,9 @@ final class MoreOptionsMenu: NSObject, ObservableObject, NSMenuItemValidation {
         addItem("Edit Selected Entry", action: #selector(editSelectedEntry), key: "=")
         addItem("Remove Selected Entry", action: #selector(removeSelectedEntry), key: "-")
         menu.addItem(.separator())
+        addItem("Collapse All Sections", action: #selector(collapseAllSections))
+        addItem("Expand All Sections", action: #selector(expandAllSections))
+        menu.addItem(.separator())
         addItem(
             "New Cheat Sheet in Editor",
             action: #selector(createNewSheet),
@@ -108,8 +111,18 @@ final class MoreOptionsMenu: NSObject, ObservableObject, NSMenuItemValidation {
         case #selector(addEntry), #selector(editCurrentSheet), #selector(copyCurrentSheetPath):
             store.selectedSheet != nil
         case #selector(editSelectedEntry), #selector(removeSelectedEntry): store.selectedEntry != nil
+        case #selector(collapseAllSections): store.selectableSections.contains { !store.isCollapsed($0) }
+        case #selector(expandAllSections): store.selectableSections.contains { store.isCollapsed($0) }
         default: true
         }
+    }
+
+    @objc private func collapseAllSections() {
+        store.setAllSectionsCollapsed(true)
+    }
+
+    @objc private func expandAllSections() {
+        store.setAllSectionsCollapsed(false)
     }
 
     @objc private func removeSelectedEntry() {

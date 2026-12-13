@@ -353,7 +353,11 @@ struct CheatSheetStoreNewEntryTests {
             try press(48)
             #expect(options.highlightedItem?.title == "Remove Selected Entry")
             try press(48) // Skip the separator
+            #expect(options.highlightedItem?.title == "Collapse All Sections")
+            try press(48) // Expand All Sections is disabled
             #expect(options.highlightedItem?.title == "New Cheat Sheet in Editor")
+            try press(48, .shift)
+            #expect(options.highlightedItem?.title == "Collapse All Sections")
             try press(48, .shift)
             #expect(options.highlightedItem?.title == "Remove Selected Entry")
             try press(48, .shift)

@@ -1,3 +1,4 @@
+import AppKit
 import Foundation
 import Testing
 @testable import DittoBar
@@ -176,6 +177,33 @@ struct CheatSheetStoreSearchTests {
             store.query = ""
             #expect(store.isCollapsed(section))
             #expect(store.visibleEntries.map(\.title) == ["Before sections"])
+        }
+    }
+
+    @Test func moreOptionsChangesAllSectionsAndKeepsSearchChangesTemporary() throws {
+        _ = NSApplication.shared
+        let source = Self.source + "\n## Local tools\n### Build\nBuild the app."
+        try withStore(source: source) { store in
+            let options = MoreOptionsMenu(store: store)
+            let collapse = try #require(options.menu.item(withTitle: "Collapse All Sections"))
+            let expand = try #require(options.menu.item(withTitle: "Expand All Sections"))
+            let build = try #require(store.visibleEntries.last)
+            store.selectItem(.entry(build))
+            #expect(!options.validateMenuItem(expand))
+            options.choose(collapse)
+            #expect(store.selectedItem?.section?.title == "Local tools")
+            #expect(store.visibleEntries.map(\.title) == ["Before sections"])
+            #expect(!options.validateMenuItem(collapse))
+
+            store.query = "clone"
+            options.choose(collapse)
+            #expect(store.visibleEntries.isEmpty)
+            options.choose(expand)
+            #expect(store.visibleEntries.map(\.title) == ["Clone repository"])
+            store.query = ""
+            #expect(store.visibleEntries.map(\.title) == ["Before sections"])
+            options.choose(expand)
+            #expect(store.visibleEntries.count == 5)
         }
     }
 
