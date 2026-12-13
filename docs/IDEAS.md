@@ -1,0 +1,4 @@
+- Improvements to search experience
+    - Global search
+    - Match highlights
+- Support regex templates: allow users to configure regex patterns that are automatically converted at render-time
