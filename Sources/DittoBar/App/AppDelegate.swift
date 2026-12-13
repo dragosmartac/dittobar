@@ -102,10 +102,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private func configureStatusItem() {
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
         guard let button = statusItem.button else { return }
-        button.image = NSImage(
-            systemSymbolName: "note.text",
-            accessibilityDescription: "DittoBar"
-        )
+        button.image = MenuBarIcon.makeImage()
         button.toolTip = "DittoBar (⌥Space)"
         button.target = self
         button.action = #selector(statusItemClicked)
